@@ -4,34 +4,69 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Podaj, kiedy wykryto incydent, i zobacz terminy zgłoszeń wynikające z NIS2 i RODO.">
-  <title>Terminy zgłoszenia incydentu</title>
+  <meta name="description" content="Pilnuj terminów zgłoszeń z NIS2 i RODO, prowadź dziennik zdarzeń i przygotuj treść zgłoszenia. Dane zostają w przeglądarce.">
+  <title>Rejestr incydentów</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>Terminy zgłoszenia incydentu</h1>
-  <p class="lead">Podaj, kiedy wykryto incydent, i zobacz terminy zgłoszeń wynikające z NIS2 i RODO.</p>
-  <section class="card">
-    <form id="form">
-      <label>Kiedy organizacja dowiedziała się o incydencie<input type="datetime-local" id="aware" required></label>
-      <label>Kiedy wysłano zgłoszenie incydentu (jeśli już)<input type="datetime-local" id="notified"></label>
-      <fieldset>
-        <legend>Czego dotyczy incydent</legend>
-        <label class="check"><input type="checkbox" id="nis2" checked>Poważny incydent w podmiocie objętym NIS2</label>
-        <label class="check"><input type="checkbox" id="trust">Podmiot jest dostawcą usług zaufania, a incydent dotyczy tych usług</label>
-        <label class="check"><input type="checkbox" id="gdpr">Naruszenie ochrony danych osobowych (RODO)</label>
-      </fieldset>
-    </form>
-    <p class="error" id="error" role="alert"></p>
-  </section>
-  <section class="card">
-    <h2>Terminy</h2>
-    <ol id="list"></ol>
-  </section>
-  <button type="button" id="ics">Dodaj terminy do kalendarza</button>
+  <h1>Rejestr incydentów</h1>
+  <p class="lead">Pilnuj terminów zgłoszeń z NIS2 i RODO, prowadź dziennik zdarzeń i przygotuj treść zgłoszenia. Dane zostają w przeglądarce.</p>
+  <div class="row toolbar">
+    <button type="button" id="add" class="primary">Nowy incydent</button>
+    <button type="button" id="example">Wczytaj przykład</button>
+    <button type="button" id="ics">Terminy do kalendarza</button>
+    <button type="button" id="exportJson">Pobierz kopię</button>
+    <label class="button">Wczytaj kopię<input type="file" id="import" accept="application/json,.json"></label>
+  </div>
+  <p class="bad" id="storage" role="status"></p>
+  <div class="layout">
+    <nav id="list" aria-label="Incydenty"></nav>
+    <div id="incident" hidden>
+      <section class="card">
+        <form id="form">
+          <label>Nazwa incydentu<input id="name" maxlength="120" autocomplete="off"></label>
+          <label>Kiedy organizacja dowiedziała się o incydencie<input type="datetime-local" id="aware" required></label>
+          <fieldset>
+            <legend>Czego dotyczy incydent</legend>
+            <label class="check"><input type="checkbox" id="nis2">Poważny incydent w podmiocie objętym NIS2</label>
+            <label class="check"><input type="checkbox" id="trust">Dostawca usług zaufania, incydent dotyczy tych usług</label>
+            <label class="check"><input type="checkbox" id="gdpr">Naruszenie ochrony danych osobowych (RODO)</label>
+          </fieldset>
+          <label>Podejrzenie działania w złym zamiarze<select id="malicious"><option value="unknown">Jeszcze nie wiadomo</option><option value="yes">Tak</option><option value="no">Nie</option></select></label>
+          <label>Możliwy wpływ transgraniczny<select id="crossBorder"><option value="unknown">Jeszcze nie wiadomo</option><option value="yes">Tak</option><option value="no">Nie</option></select></label>
+        </form>
+        <p class="error" id="error" role="alert"></p>
+      </section>
+      <section class="card"><h2>Terminy</h2><ol id="deadlines"></ol></section>
+      <section class="card"><h2>Informacje do zgłoszeń</h2><div id="details"></div></section>
+      <section class="card">
+        <h2>Dziennik zdarzeń</h2>
+        <form id="logForm" class="row">
+          <label>Kiedy<input type="datetime-local" id="logTime" required></label>
+          <label class="grow">Co się stało<input id="logText" maxlength="500" required autocomplete="off"></label>
+          <button>Dodaj wpis</button>
+        </form>
+        <ol id="log"></ol>
+      </section>
+      <section class="card" id="drafts">
+        <h2>Szkic zgłoszenia</h2>
+        <div class="row">
+          <label>Dokument<select id="kind"></select></label>
+          <button type="button" id="copy">Kopiuj</button>
+          <button type="button" id="saveDraft">Pobierz plik</button>
+        </div>
+        <p id="gaps"></p>
+        <pre id="draft"></pre>
+      </section>
+      <button type="button" id="remove">Usuń incydent</button>
+    </div>
+  </div>
   <p class="note">Narzędzie edukacyjne, nie porada prawna. Pokazuje terminy z dyrektywy i RODO, a przepisy krajowe mogą je doprecyzować.</p>
 </main>
+<footer class="site-footer"><span>Kacper Kulon</span><a href="https://github.com/Kacpero1406/incident-timeline">Kod na GitHubie</a><a href="https://github.com/Kacpero1406">Inne projekty</a></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>
